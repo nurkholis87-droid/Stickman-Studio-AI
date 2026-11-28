@@ -21,3 +21,11 @@ Ini fondasi versi pertama, belum APK Android dan belum mengekspor MP4. Browser A
 2. Tingkatkan rig karakter, gerak antaradegan, dan editor timeline.
 3. Tambahkan pipeline render MP4 (FFmpeg) melalui backend/runner.
 4. Bungkus aplikasi dengan Capacitor dan siapkan build APK via GitHub Actions.
+
+## Build APK Android
+1. Buka tab **Actions** di GitHub.
+2. Pilih workflow **Build Stickman Studio AI APK**.
+3. Tekan **Run workflow** pada branch `main`.
+4. Setelah status hijau, buka hasil run dan unduh artifact **Stickman-Studio-AI-debug-apk**.
+
+Workflow menyiapkan project Android dengan Capacitor dan menghasilkan APK debug untuk uji coba. APK debug belum ditandatangani sebagai rilis Play Store.
