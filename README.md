@@ -1,20 +1,20 @@
 # Stickman Studio AI
 
-Aplikasi web/PWA awal untuk membuat pratinjau animasi Stickman vertikal.
+Aplikasi web/PWA dan APK Android debug untuk membuat animasi Stickman vertikal.
 
 ## Fitur saat ini
 - Karakter Stickman 2D digambar dan dianimasikan frame demi frame menggunakan HTML Canvas.
 - Naskah per adegan yang dapat diedit.
 - Pratinjau vertikal 9:16.
 - Narasi opsional melalui Text-to-Speech bawaan perangkat (ketersediaan suara Indonesia bergantung pada browser/HP).
-- Perekaman pratinjau ke WebM melalui MediaRecorder.
+- Perekaman satu putaran cerita ke WebM melalui MediaRecorder (uji perangkat tetap diperlukan).
 - PWA dan cache offline dasar.
 
 ## Menjalankan
 Buka `index.html` melalui server statis atau aktifkan GitHub Pages dari Settings → Pages → Deploy from a branch → main → /(root).
 
 ## Catatan penting
-Ini fondasi versi pertama, belum APK Android dan belum mengekspor MP4. Browser Android umumnya merekam WebM; konversi MP4 dan paket APK memerlukan tahap build lanjutan. Jangan menganggap suara TTS perangkat sebagai rekaman narator manusia.
+Ini masih versi pengembangan. APK debug sudah dapat dibangun melalui GitHub Actions, tetapi belum diuji pada beragam perangkat Android dan bukan rilis Play Store. Ekspor saat ini WebM, belum MP4. Suara TTS bergantung pada voice Bahasa Indonesia di perangkat dan bukan rekaman narator manusia.
 
 ## Rencana berikutnya
 1. Uji kompatibilitas perekaman di Android.
