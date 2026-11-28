@@ -28,6 +28,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Prepare web assets
+        run: mkdir -p www/assets && cp index.html manifest.webmanifest sw.js www/ && cp assets/stickman-icon.svg www/assets/
       - name: Install web and Capacitor dependencies
         run: npm install
       - name: Generate Android project
