@@ -1,7 +1,7 @@
 {
   "appId": "id.nurkholis.stickmanstudio",
   "appName": "Stickman Studio AI",
-  "webDir": ".",
+  "webDir": "www",
   "server": {
     "androidScheme": "https"
   },
