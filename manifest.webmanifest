@@ -1,1 +1,19 @@
-{"name":"Stickman Studio AI","short_name":"Stickman Studio","start_url":"./","display":"standalone","background_color":"#0b1020","theme_color":"#10182d","description":"Studio animasi Stickman sederhana","icons":[]}
+{
+  "name": "Stickman Studio AI",
+  "short_name": "Stickman Studio",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1020",
+  "theme_color": "#10182d",
+  "description": "Studio animasi 2D Stickman: tulis cerita, atur adegan, dan rekam video.",
+  "icons": [
+    {
+      "src": "assets/stickman-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
