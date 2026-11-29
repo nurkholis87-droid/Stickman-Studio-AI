@@ -39,7 +39,8 @@ jobs:
           from pathlib import Path
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           content = manifest.read_text()
-          start = content.find("<manifest")\n          marker = content.find(">", start)
+          start = content.find("<manifest")
+          marker = content.find(">", start)
           permissions = '\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />'
           content = content[:marker + 1] + permissions + content[marker + 1:]
           manifest.write_text(content)
