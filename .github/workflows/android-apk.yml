@@ -35,7 +35,15 @@ jobs:
         run: npx cap add android
       - name: Enable microphone for recorded narration
         run: |
-          sed -i '/<manifest/a\\    <uses-permission android:name="android.permission.RECORD_AUDIO" />\\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />' android/app/src/main/AndroidManifest.xml
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          content = manifest.read_text()
+          marker = content.find(">")
+          permissions = '\\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />'
+          content = content[:marker + 1] + permissions + content[marker + 1:]
+          manifest.write_text(content)
+          PY
       - name: Sync web app into Android
         run: npx cap sync android
       - name: Build debug APK
