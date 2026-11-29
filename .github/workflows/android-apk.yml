@@ -33,6 +33,9 @@ jobs:
         run: npm install
       - name: Generate Android project
         run: npx cap add android
+      - name: Enable microphone for recorded narration
+        run: |
+          sed -i '/<manifest/a\\    <uses-permission android:name="android.permission.RECORD_AUDIO" />\\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />' android/app/src/main/AndroidManifest.xml
       - name: Sync web app into Android
         run: npx cap sync android
       - name: Build debug APK
