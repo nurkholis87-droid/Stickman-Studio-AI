@@ -54,7 +54,8 @@ function wrapText(text,maxWidth){let words=text.split(/\s+/),rows=[],row='';for(
 function draw(ts){
  if(!running)return;if(!last)last=ts;elapsed+=(ts-last)/1000;last=ts;
  let ss=scenes(),dur=Number($('duration').value)||4,total=ss.length*dur;if(!isRecording&&total)elapsed%=total;
- let idx=Math.min(Math.max(0,ss.length-1),Math.floor(elapsed/dur)),local=elapsed%dur,txt=(ss[idx]||'Tulis cerita untuk memulai').toLowerCase();\n if(idx!==spokenScene){spokenScene=idx;if(running&&$('voice').value==='speech')speakScene(idx)}
+ let idx=Math.min(Math.max(0,ss.length-1),Math.floor(elapsed/dur)),local=elapsed%dur,txt=(ss[idx]||'Tulis cerita untuk memulai').toLowerCase();
+ if(idx!==spokenScene){spokenScene=idx;if(running&&$('voice').value==='speech')speakScene(idx)}
  let emotion=/sedih|habis|kosong|kecewa|menangis|capek/.test(txt)?'sad':/kaget|terkejut|tagihan|eh\?|kenapa|tiba/.test(txt)?'shock':/pikir|bingung|mungkin|ternyata/.test(txt)?'think':'happy';
  let gesture=/gaji|hore|akhirnya|senang|wah|kaya/.test(txt)?'heart':/tagihan|datang|bayar|cicilan/.test(txt)?'handsup':/kosong|habis|dompet/.test(txt)?'hip':/beli|lihat|itu/.test(txt)?'point':/halo|hai|sapa/.test(txt)?'wave':'walk';
  room(elapsed);let enter=Math.min(1,local/.55),exit=Math.min(1,(dur-local)/.35),slide=(1-enter)*95-(1-exit)*55;let x=265+Math.sin(elapsed*1.8)*34+slide;character(x,710,elapsed,emotion,gesture);
