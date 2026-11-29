@@ -74,22 +74,98 @@ function prop(text,x,y,t){
  if(text==='empty'){round(x,y,150,80,15,'#8c5a3c');ctx.fillStyle='white';ctx.font='bold 28px system-ui';ctx.fillText('Rp 0',x+75,y+51)}
 }
 function wrapText(text,maxWidth){let words=text.split(/\s+/),rows=[],row='';for(const word of words){let test=(row+' '+word).trim();if(ctx.measureText(test).width>maxWidth&&row){rows.push(row);row=word}else row=test}if(row)rows.push(row);return rows}
+function classifyScene(txt){
+ const s=txt.toLowerCase();
+ if(/tidur|terlelap|pulas|kasur|bangun/.test(s))return 'bedroom';
+ if(/sekolah|kelas|guru|pak|bu guru|murid|siswa|terlambat|masuk kelas/.test(s))return 'classroom';
+ if(/lari|berlari|mengejar|terburu|jalan|berangkat|jatuh|tersandung|terpeleset/.test(s))return 'street';
+ if(/tagihan|cicilan|listrik|internet|dompet|gaji|uang|belanja/.test(s))return 'home';
+ return 'home';
+}
+function drawBackdrop(kind,t){
+ if(kind==='classroom'){
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#dcecff');g.addColorStop(1,'#a8c6df');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  round(34,105,470,300,18,'#f5f0dc','#8c9aa8');round(65,140,410,180,8,'#315b78');ctx.fillStyle='#fff';ctx.font='bold 31px system-ui';ctx.textAlign='center';ctx.fillText('SELAMAT BELAJAR',270,245);
+  ctx.fillStyle='#b78355';ctx.fillRect(0,690,W,270);ctx.fillStyle='#d9b68f';ctx.fillRect(0,730,W,230);
+  for(let i=0;i<3;i++){round(35+i*170,560,135,90,9,'#b87945','#754d31');line(50+i*170,650,42+i*170,755,12,'#754d31');line(155+i*170,650,163+i*170,755,12,'#754d31')}
+  round(385,420,115,125,8,'#bd8857','#765039');ctx.fillStyle='#fff';ctx.font='bold 22px system-ui';ctx.fillText('GURU',442,485);
+ }else if(kind==='bedroom'){
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#20294a');g.addColorStop(1,'#59658a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#f7d98a';ctx.beginPath();ctx.arc(430,140,52,0,Math.PI*2);ctx.fill();
+  round(38,440,465,265,25,'#765b78','#3e3452');round(65,470,200,90,24,'#f1e8dc');round(245,515,225,190,20,'#6d7fa4');
+  round(385,300,100,100,18,'#323c58','#d4d9e8');ctx.fillStyle='#ffdf72';ctx.font='bold 27px system-ui';ctx.textAlign='center';ctx.fillText('07:00',435,360);
+  ctx.fillStyle='#252b43';ctx.fillRect(0,705,W,255);
+ }else if(kind==='street'){
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#9bd4f0');g.addColorStop(.65,'#e6f0e5');g.addColorStop(1,'#7d9b76');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#f6d77b';ctx.beginPath();ctx.arc(440,125,58,0,7);ctx.fill();
+  for(let i=0;i<4;i++){let bx=i*155-20;round(bx,330-(i%2)*45,115,360,5,['#d8b5a0','#b8c9d8','#d7c6a2','#b8c2a8'][i]);for(let j=0;j<3;j++)for(let k=0;k<2;k++){ctx.fillStyle='#edf5f5';ctx.fillRect(bx+18+k*48,365+j*85,28,43)}}
+  ctx.fillStyle='#555d65';ctx.fillRect(0,690,W,270);ctx.strokeStyle='#f8e7a1';ctx.lineWidth=8;ctx.setLineDash([35,25]);ctx.beginPath();ctx.moveTo(0,825);ctx.lineTo(W,825);ctx.stroke();ctx.setLineDash([]);
+ }else{
+  room(t);
+ }
+}
+function speechBubble(text,x,y,color='#fff7dc'){
+ const words=text.split(/\s+/);let rows=[],lineText='';
+ ctx.font='bold 19px system-ui';
+ for(const w of words){let test=(lineText+' '+w).trim();if(ctx.measureText(test).width>190&&lineText){rows.push(lineText);lineText=w}else lineText=test}
+ if(lineText)rows.push(lineText);rows=rows.slice(0,3);
+ const h=rows.length*25+24;round(x-112,y-h,224,h,16,color,'#33313b');
+ ctx.fillStyle='#292633';ctx.textAlign='center';ctx.font='bold 18px system-ui';rows.forEach((r,i)=>ctx.fillText(r,x,y-h+29+i*25));
+ ctx.beginPath();ctx.moveTo(x-8,y);ctx.lineTo(x+12,y);ctx.lineTo(x+2,y+15);ctx.fillStyle=color;ctx.fill();
+}
+function animatedActor(x,base,t,emotion,gesture,rotation=0,scale=1){
+ ctx.save();ctx.translate(x,base-105);ctx.rotate(rotation);ctx.scale(scale,scale);ctx.translate(-x,-(base-105));character(x,base,t,emotion,gesture);ctx.restore();
+}
+function drawActionLines(x,y,t){
+ ctx.save();ctx.globalAlpha=.3+.2*Math.sin(t*18);ctx.strokeStyle='#fff';ctx.lineWidth=7;
+ for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(x-110-i*12,y-70+i*28);ctx.lineTo(x-160-i*15,y-70+i*28);ctx.stroke()}
+ ctx.restore();
+}
 function draw(ts){
  if(!running)return;if(!last)last=ts;elapsed+=(ts-last)/1000;last=ts;
- let ss=scenes(),dur=Number($('duration').value)||4,total=ss.length*dur;if(!isRecording&&total)elapsed%=total;
- let idx=Math.min(Math.max(0,ss.length-1),Math.floor(elapsed/dur)),local=elapsed%dur,txt=(ss[idx]||'Tulis cerita untuk memulai').toLowerCase();
+ const ss=scenes(),dur=Number($('duration').value)||4,total=ss.length*dur;
+ if(!isRecording&&total)elapsed%=total;
+ const idx=Math.min(Math.max(0,ss.length-1),Math.floor(elapsed/dur)),local=elapsed%dur;
+ const raw=ss[idx]||'Tulis cerita untuk memulai',txt=raw.toLowerCase(),kind=classifyScene(txt);
  if(idx!==spokenScene){spokenScene=idx;if(running&&voiceEnabled&&$('voice').value==='speech')speakScene(idx)}
- let emotion=/sedih|habis|kosong|kecewa|menangis|capek/.test(txt)?'sad':/kaget|terkejut|tagihan|eh\?|kenapa|tiba/.test(txt)?'shock':/pikir|bingung|mungkin|ternyata/.test(txt)?'think':'happy';
- let gesture=/tidur|terlelap|pulas|kasur/.test(txt)?'sleep':/terpeleset|tersandung|jatuh/.test(txt)?'fall':/berlari|lari|mengejar|terburu|cepat/.test(txt)?'run':/guru|menunjuk|terlambat|marah/.test(txt)?'point':/gaji|hore|akhirnya|senang|wah|kaya/.test(txt)?'heart':/tagihan|datang|bayar|cicilan/.test(txt)?'handsup':/kosong|habis|dompet/.test(txt)?'hip':/beli|lihat|itu/.test(txt)?'point':/halo|hai|sapa/.test(txt)?'wave':'walk';
- room(elapsed);let enter=Math.min(1,local/.55),exit=Math.min(1,(dur-local)/.35),slide=(1-enter)*95-(1-exit)*55;let x=265+Math.sin(elapsed*1.8)*34+slide;character(x,710,elapsed,emotion,gesture);
- if(idx===0)prop('money',360,590,elapsed);else if(/notifikasi|surat|datang|tagihan|cicilan|listrik/.test(txt))prop('bills',350,470,elapsed);else if(/beli|hp|telepon/.test(txt))prop('phone',390,500,elapsed);else if(/kosong|habis|dompet/.test(txt))prop('empty',350,610,elapsed);
- // scene title
- round(20,20,300,48,13,'#211d24');ctx.fillStyle='#ffe3ae';ctx.font='bold 19px system-ui';ctx.textAlign='left';ctx.fillText(($('title').value||'STICKMAN STORY').slice(0,24).toUpperCase(),36,51);
- // scene progress
+ const emotion=/sedih|habis|kosong|kecewa|menangis|capek/.test(txt)?'sad':/kaget|terkejut|tagihan|eh\?|kenapa|tiba|hah/.test(txt)?'shock':/pikir|bingung|mungkin|ternyata/.test(txt)?'think':'happy';
+ const isFall=/jatuh|tersandung|terpeleset/.test(txt),isRun=/lari|berlari|mengejar|terburu|cepat/.test(txt),isSleep=/tidur|terlelap|pulas|kasur/.test(txt),isWake=/bangun|alarm/.test(txt);
+ let gesture=isSleep?'sleep':isFall?'fall':isRun?'run':/guru|menunjuk|terlambat|marah/.test(txt)?'point':/gaji|hore|akhirnya|senang|wah|kaya/.test(txt)?'heart':/tagihan|datang|bayar|cicilan/.test(txt)?'handsup':/kosong|habis|dompet/.test(txt)?'hip':/beli|lihat|itu/.test(txt)?'point':/halo|hai|sapa/.test(txt)?'wave':'walk';
+ drawBackdrop(kind,elapsed);
+ const enter=Math.min(1,local/.5),exit=Math.min(1,(dur-local)/.35);
+ let x=270;
+ if(isRun)x=-115+(local/dur)*760;
+ else if(kind==='classroom')x=175;
+ else if(isSleep)x=245;
+ else x=270+Math.sin(elapsed*1.8)*18;
+ let rotation=isFall?Math.min(1,local/1.2)*1.05:isSleep?1.35:isWake?(1-Math.min(1,local/1.1))*1.2:0;
+ if(isRun)drawActionLines(x,610,elapsed);
+ animatedActor(x,710,elapsed,emotion,gesture,rotation,1);
+ // A second performer appears in dialogue/classroom scenes, with a different entrance and response gesture.
+ const hasSecond=kind==='classroom'||/guru|teman|ibu|ayah|siswa|murid|pak |bu /.test(txt);
+ if(hasSecond){
+  const sx=kind==='classroom'?405:390;
+  animatedActor(sx,710,elapsed+1.4,'think','point',0,.66);
+  speechBubble(kind==='classroom'?'KAMU TERLAMBAT!':'EH, TUNGGU!',sx,460,'#f3e5c8');
+ }
+ if(isSleep){
+  round(35,650,170,22,8,'#e6d9c9');ctx.fillStyle='#fff';ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.fillText('Z Z Z',115,610);
+ }
+ if(isWake||/alarm/.test(txt)){round(365,300,110,105,22,'#d34c54','#702d3a');ctx.fillStyle='#fff';ctx.font='bold 22px system-ui';ctx.textAlign='center';ctx.fillText('RING!',420,360)}
+ if(idx===0&&/gaji|uang|gajian/.test(txt))prop('money',360,590,elapsed);
+ else if(/notifikasi|surat|tagihan|cicilan|listrik/.test(txt))prop('bills',350,470,elapsed);
+ else if(/beli|hp|telepon/.test(txt))prop('phone',390,500,elapsed);
+ else if(/kosong|habis|dompet/.test(txt))prop('empty',350,610,elapsed);
+ // cinematic vignette and top title
+ const vg=ctx.createRadialGradient(270,450,250,270,450,700);vg.addColorStop(0,'#0000');vg.addColorStop(1,'#080b18aa');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+ round(20,20,Math.min(430,Math.max(300,($('title').value||'STICKMAN STORY').length*15)),48,13,'#171b2ddd');
+ ctx.fillStyle='#ffe3ae';ctx.font='bold 19px system-ui';ctx.textAlign='left';ctx.fillText(($('title').value||'STICKMAN STORY').slice(0,30).toUpperCase(),36,51);
  round(20,84,500,7,4,'#b99d7c');round(20,84,500*((idx+(local/dur))/Math.max(1,ss.length)),7,4,'#fff0d5');
- // subtitle panel
- round(18,805,504,132,20,'#191923');ctx.fillStyle='#fff';ctx.font='bold 25px system-ui';ctx.textAlign='center';let rows=wrapText(ss[idx]||'Bersambung...',450).slice(0,3);rows.forEach((r,i)=>ctx.fillText(r,270,850+i*32));
- ctx.fillStyle='#f4d49e';ctx.font='15px system-ui';ctx.fillText('ADEGAN '+(idx+1)+' / '+Math.max(1,ss.length),270,918);
+ // Dialogue-style lower third
+ round(18,805,504,132,20,'#111725ee','#59647b');ctx.fillStyle='#f4d49e';ctx.font='bold 15px system-ui';ctx.textAlign='left';ctx.fillText(hasSecond?'DIALOG ADEGAN':'NARASI ADEGAN',42,835);
+ ctx.fillStyle='#fff';ctx.font='bold 24px system-ui';ctx.textAlign='center';
+ const rows=wrapText(raw,450).slice(0,3);rows.forEach((r,i)=>ctx.fillText(r,270,870+i*29));
+ ctx.fillStyle='#f4d49e';ctx.font='14px system-ui';ctx.fillText('ADEGAN '+(idx+1)+' / '+Math.max(1,ss.length),270,923);
  raf=requestAnimationFrame(draw)
 }
 function getIndonesianVoice(){if(!('speechSynthesis'in window))return null;let voices=speechSynthesis.getVoices();return voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith('id'))||null}
