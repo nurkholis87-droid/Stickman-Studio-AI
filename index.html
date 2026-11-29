@@ -11,20 +11,21 @@ let running=true,elapsed=0,last=0,raf=0,recorder=null,chunks=[],videoBlob=null,s
 function status(t){$('status').textContent=t}
 function scenes(){
  const raw=$('story').value.split(/\n|\|/).map(x=>x.trim()).filter(Boolean);
+ const normalize=line=>line.replace(/^\s*#{1,6}\s*/,'').replace(/^\*\*(.*?)\*\*$/,'$1').replace(/^\*(.*?)\*$/,'$1').trim();
+ const hasHeadings=raw.some(line=>/^adegan\s*\d+/i.test(normalize(line)));
  const groups=[];let current=[];
  const flush=()=>{if(current.length){groups.push(current.join(' '));current=[]}};
  for(let line of raw){
-  line=line.replace(/^\s*#{1,6}\s*/,'').replace(/^\*\*(.*?)\*\*$/,'$1').replace(/^\*(.*?)\*$/,'$1').trim();
-  if(/^adegan\s*\d+/i.test(line)){flush();continue}
+  line=normalize(line);
+  if(/^adegan\s*\d+/i.test(line)){if(hasHeadings)flush();continue}
   if(/^si stickman telat masuk sekolah/i.test(line))continue;
   const m=line.match(/^(narator|stickman|guru|siswa)\s*:\s*(.*)$/i);
   const value=(m?m[2]:line).replace(/^[-*•]\s*/,'').trim();
   if(!value||/^(tamat|bersambung|judul\s*:)/i.test(value))continue;
-  current.push(value);
+  if(hasHeadings)current.push(value);else groups.push(value);
  }
- flush();
- // Format ringkas satu baris per adegan tetap didukung.
- return groups.length?groups.slice(0,16):[];
+ if(hasHeadings)flush();
+ return groups.slice(0,16);
 }
 function round(x,y,w,h,r,color,stroke){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=5;ctx.stroke()}}
 function line(x1,y1,x2,y2,width=10,color='#171313'){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
