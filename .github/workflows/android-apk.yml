@@ -1,10 +1,13 @@
 name: Build Stickman Studio AI APK
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
     paths:
       - 'index.html'
+      - 'cartoon-studio.js'
       - 'manifest.webmanifest'
       - 'sw.js'
       - 'package.json'
@@ -28,7 +31,9 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Prepare web assets
-        run: mkdir -p www/assets && cp index.html manifest.webmanifest sw.js www/ && cp assets/stickman-icon.svg www/assets/
+        run: mkdir -p www/assets && cp index.html cartoon-studio.js manifest.webmanifest sw.js www/ && cp assets/stickman-icon.svg www/assets/
+      - name: Validate cartoon renderer syntax
+        run: node --check cartoon-studio.js
       - name: Install web and Capacitor dependencies
         run: npm install
       - name: Generate Android project

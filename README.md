@@ -1,31 +1,31 @@
 # Stickman Studio AI
 
-Aplikasi web/PWA dan APK Android debug untuk membuat animasi Stickman vertikal.
+Aplikasi web/PWA dan APK Android untuk membuat animasi cerita vertikal.
 
-## Fitur saat ini
-- Karakter Stickman 2D digambar dan dianimasikan frame demi frame menggunakan HTML Canvas.
-- Naskah per adegan yang dapat diedit.
-- Pratinjau vertikal 9:16.
-- Narasi opsional melalui Text-to-Speech bawaan perangkat (ketersediaan suara Indonesia bergantung pada browser/HP).
-- Perekaman satu putaran cerita ke WebM melalui MediaRecorder (uji perangkat tetap diperlukan).
+## Fitur yang tersedia
+
+- Studio Stickman 2D berbasis HTML Canvas dengan naskah per adegan.
+- **Cartoon Comedy Studio (eksperimental):** pembuat adegan kartun 2D vektor dengan karakter pasangan konsisten, latar kamar, ekspresi dasar, gerak prosedural, nyamuk, efek cahaya, botol, dan caption.
+- Naskah dapat dipecah menjadi beberapa adegan melalui baris baru atau pemisah |.
+- Pratinjau vertikal 9:16 dan pengaturan durasi per adegan.
+- Rekam dan unduh video WebM langsung dari canvas.
+- Narasi TTS pada studio Stickman lama menggunakan suara yang tersedia di perangkat.
 - PWA dan cache offline dasar.
 
+## Batasan penting
+
+Cartoon Comedy Studio saat ini adalah renderer prosedural berbasis vektor, **bukan model AI generatif gambar/video**. Ia mengenali kata kunci tertentu pada naskah untuk memilih aksi dan efek. Detail wajah, pose, dan latar belum setara dengan kartun AI profesional pada referensi. Rekaman dari studio kartun baru saat ini WebM tanpa narasi audio terintegrasi; dukungan MP4 dan pipeline audio/video lanjutan belum tersedia. Hasil harus diuji di perangkat Android sasaran.
+
+APK yang dibuat workflow adalah APK debug untuk pengujian, bukan APK release Play Store.
+
 ## Menjalankan
+
 Buka `index.html` melalui server statis atau aktifkan GitHub Pages dari Settings → Pages → Deploy from a branch → main → /(root).
 
-## Catatan penting
-Ini masih versi pengembangan. APK debug sudah dapat dibangun melalui GitHub Actions, tetapi belum diuji pada beragam perangkat Android dan bukan rilis Play Store. Ekspor saat ini WebM, belum MP4. Suara TTS bergantung pada voice Bahasa Indonesia di perangkat dan bukan rekaman narator manusia.
-
-## Rencana berikutnya
-1. Uji kompatibilitas perekaman di Android.
-2. Tingkatkan rig karakter, gerak antaradegan, dan editor timeline.
-3. Tambahkan pipeline render MP4 (FFmpeg) melalui backend/runner.
-4. Bungkus aplikasi dengan Capacitor dan siapkan build APK via GitHub Actions.
-
 ## Build APK Android
-1. Buka tab **Actions** di GitHub.
-2. Pilih workflow **Build Stickman Studio AI APK**.
-3. Tekan **Run workflow** pada branch `main`.
-4. Setelah status hijau, buka hasil run dan unduh artifact **Stickman-Studio-AI-debug-apk**.
 
-Workflow menyiapkan project Android dengan Capacitor dan menghasilkan APK debug untuk uji coba. APK debug belum ditandatangani sebagai rilis Play Store.
+1. Buka tab **Actions**.
+2. Pilih workflow **Build Stickman Studio AI APK**.
+3. Jalankan workflow pada branch `main` atau buka run otomatis dari pull request.
+4. Unduh artifact **Stickman-Studio-AI-debug-apk** setelah job berhasil.
+
