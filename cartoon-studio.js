@@ -4,7 +4,16 @@ const css="#cartoon-studio{margin-top:18px;padding:16px;border:1px solid #3a4560
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 const root=document.createElement('section');root.id='cartoon-studio';
 root.innerHTML='<h2>🎬 Cartoon Comedy Studio — PRO</h2><p>Studio animasi cerita multiadegan dengan karakter konsisten, ekspresi, gerak tubuh, latar dinamis, subtitle, dan narasi perangkat.</p><div class="grid"><div><canvas id="cs-stage" width="540" height="960"></canvas><div class="actions"><button id="cs-play">▶ Putar cerita</button><button class="alt" id="cs-pause">Ⅱ Jeda</button><button id="cs-record">● Rekam video</button><button class="alt" id="cs-download" disabled>Unduh hasil</button><button class="alt" id="cs-voice">🔊 Dengarkan narasi</button><button class="alt" id="cs-stopvoice">Matikan suara</button></div><div class="status" id="cs-status">Studio siap. Isi cerita lalu tekan Putar.</div></div><div><label>Judul cerita</label><input id="cs-title" value="Malam Paling Apes: Nyamuk Sakti"><label>Naskah (satu adegan per baris)</label><textarea id="cs-story">Malam itu, suami dan istri sedang santai di kamar tidur.|Seekor nyamuk nakal datang dan mengganggu mereka.|Suami terbangun kaget, sementara istrinya kesal.|Suami mengangkat tangan, muncul cahaya hijau ajaib.|Nyamuk tertangkap dan masuk ke dalam botol kaca.|Mereka saling menatap lega, lalu tertawa bersama!</textarea><label>Durasi setiap adegan</label><select id="cs-speed"><option value="3">3 detik</option><option value="4" selected>4 detik</option><option value="5">5 detik</option><option value="6">6 detik</option><option value="8">8 detik</option></select><label>Suara narator</label><select id="cs-narration"><option value="tts" selected>Suara Bahasa Indonesia perangkat</option><option value="none">Tanpa narasi</option></select><label class="check"><input id="cs-subtitles" type="checkbox" checked> Tampilkan subtitle pada video</label><label class="check"><input id="cs-mic" type="checkbox"> Rekam suara sekitar/mikrofon (opsional)</label><p class="hint">Catatan audio: browser tidak mengizinkan suara TTS internal langsung dimasukkan ke rekaman canvas. Jika ingin suara TTS ikut terekam, aktifkan mikrofon dan gunakan speaker HP (jangan earphone); hasil tergantung mikrofon dan lingkungan. Ekspor memilih MP4 jika browser mendukung, jika tidak otomatis WebM.</p></div></div>';
-(document.querySelector('.wrap')||document.body).appendChild(root);
+const host=document.querySelector('.wrap')||document.body;
+const legacy=host.querySelector('.layout');
+if(legacy){
+ const note=document.createElement('div');
+ note.id='legacy-studio-note';
+ note.innerHTML='<h2>Studio Klasik</h2><p>Renderer lama tetap tersedia di bawah sebagai pembanding. Untuk membuat cerita kartun, gunakan Cartoon Comedy Studio di atas.</p>';
+ note.style.cssText='margin:24px 0 10px;padding:14px 16px;border:1px solid #3a4560;border-radius:14px;background:#111a2c;color:#fff';
+ host.insertBefore(root,legacy);
+ host.insertBefore(note,legacy);
+}else host.appendChild(root);
 const $=id=>document.getElementById(id),c=$('cs-stage'),x=c.getContext('2d'),W=540,H=960;
 let elapsed=0,last=0,playing=false,raf=0,rec=null,parts=[],blob=null,stream=null,recordTimer=null,sceneSpoken=-1,voiceList=[];
 const status=s=>$('cs-status').textContent=s;
